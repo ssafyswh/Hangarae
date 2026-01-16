@@ -4,6 +4,48 @@
 - cuda 설정
 - 가상환경 설정
 
+1️⃣ Jetson 환경 정리
+
+JetPack 6.2
+
+CUDA 12.6
+
+TensorRT 10.3
+👉 이건 이미 다 확인 완료
+
+2️⃣ CUDA 가능한 PyTorch 확보
+
+CPU torch 제거
+
+Jetson 전용 CUDA torch 설치
+👉 torch.cuda.is_available() == True 확인 완료
+
+3️⃣ OpenMMLab 런타임 스택 준비
+
+mmcv
+
+mmdet
+
+mmpose
+👉 import 전부 OK, CUDA 사용 가능 상태
+
+4️⃣ mmdeploy 빌드 (← 지금 여기)
+
+TensorRT backend를 포함해서 C++ 쪽 엔진을 빌드
+
+이게 있어야
+
+ONNX → TensorRT 변환
+
+custom op
+
+FP16 엔진 생성
+
+실시간 추론
+이 가능함
+
+👉 지금 하고 있는 cmake + build가 바로 이 단계
+
 ### VLM 활용 계획 구체화
 
 - 전체 VLM 활용은 x
