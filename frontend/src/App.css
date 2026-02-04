@@ -1235,22 +1235,6 @@
   overflow: hidden;
 }
 
-.try-countdown-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 247, 235, 0.75);
-  z-index: 4;
-}
-
-.try-countdown-text {
-  font-size: 6rem;
-  font-weight: 800;
-  color: #3b2a18;
-  letter-spacing: 0.08em;
-}
-
 .arm-raise-container {
   position: absolute;
   inset: 0;
@@ -1338,13 +1322,12 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, rgba(255, 250, 235, 0.98), rgba(255, 243, 214, 0.94));
-  color: #6a4b2d;
-  padding: 18px 28px;
-  border-radius: 26px;
-  border: 2px solid rgba(186, 140, 98, 0.25);
-  box-shadow: 0 18px 36px rgba(96, 67, 36, 0.18);
-  font: 48px/1.15 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  padding: 16px 22px;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+  font: 70px/1.1 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans KR", sans-serif;
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
@@ -1361,26 +1344,9 @@
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-top: 14px solid rgba(255, 243, 214, 0.95);
-}
-
-.exercise-guide-video {
-  width: 100%;
-  max-width: 720px;
-  margin: 12px 0 24px;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 14px 28px rgba(48, 36, 20, 0.18);
-  border: 1px solid rgba(197, 161, 120, 0.35);
-}
-
-.exercise-guide-video video {
-  width: 100%;
-  height: auto;
-  display: block;
-  background: #000;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 12px solid rgba(255, 255, 255, 0.9);
 }
 
 .power-gauge {
