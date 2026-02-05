@@ -16,6 +16,8 @@
 
 ### 1) Jetson <-> Sensor Boards (Local Device Network)
 
+![alt text](image.png)
+
 ```mermaid
 %%{init: {
   'theme': 'base',
@@ -77,6 +79,9 @@ flowchart TB
   class CAM io;
 ```
 
+![alt text](image-1.png)
+
+
 ```mermaid
 %%{init: {
   'theme': 'base',
@@ -115,6 +120,8 @@ sequenceDiagram
 
 
 ### 2) Jetson <-> Backend <-> Frontend (Cloud & Control)
+
+![alt text](image-2.png)
 
 ```mermaid
 %%{init: {
@@ -177,6 +184,8 @@ flowchart TB
   class CTRL control;
   class FE ui;
 ```
+
+![alt text](image-3.png)
 
 ```mermaid
 %%{init: {
