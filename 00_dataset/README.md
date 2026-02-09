@@ -78,116 +78,78 @@
 이를 통해 재활 도메인에서 중요한 **하체 균형, 발 지지, 체중 이동 정보**를 보다 정밀하게 반영하고자 하였다.
 
 
-## 2. Pseudo Labeling 전략
+## 2. Image Selection
 
-### 2.1 MMPose 모델 활용
+학습 데이터 품질을 확보하기 위해  
+다음 기준을 만족하는 이미지만을 사용하였다.
 
-정답 라벨이 존재하지 않거나 부족한 데이터에 대해 **MMPose 모델을 활용한 pseudo labeling**을 수행하였다.
+- 사람 전신이 프레임 내에 포함된 이미지
+- 상체와 하체 관절이 모두 식별 가능한 경우
+- 심한 가림(occlusion)이나 극단적인 해상도 저하가 없는 이미지
 
-#### 사용 목적
-
-- 대규모 수동 라벨링 비용 감소  
-- 일관된 keypoint 기준 확보  
-- 전신 pose 인식 안정성 확보  
-
-MMPose는 기존 COCO 기반 keypoint 추정 성능이 우수하여 pseudo label 생성의 기준 모델로 적합하다고 판단하였다.
+위 기준을 통해  
+**약 21,000장의 전신 인식 이미지**를 최종 학습 데이터로 구성하였다.
 
 ---
 
-### 2.2 전신 인식 데이터 필터링
+## 3. Keypoint Definition
 
-pseudo labeling 이전 단계에서 **사람 전신이 명확히 인식되는 데이터만을 선별**하였다.
+본 프로젝트에서는  
+기존 COCO keypoint 정의를 확장하여  
+총 **21개 keypoint**를 사용하였다.
 
-#### 필터링 기준
+### 구성
 
-- 상체와 하체가 모두 프레임 내에 포함된 경우  
-- 주요 관절 및 발 keypoint가 누락되지 않은 경우  
-- 극단적인 가림(occlusion)이나 해상도 저하가 없는 경우  
+- 기존 COCO 17 keypoints
+  - 얼굴, 상체, 하체 주요 관절
+- 추가 keypoints (4)
+  - 좌 / 우 toe
+  - 좌 / 우 heel
 
-이 과정을 통해 **약 21,000장의 전신 인식 이미지**가 최종적으로 선별되었다.
-
-이러한 필터링은 잘못된 pseudo label이 학습에 미치는 영향을 최소화하기 위한 조치였다.
-
-
-## 3. Keypoint GT 생성
-
-### 3.1 Pseudo Keypoint 생성
-
-선별된 이미지에 대해 MMPose 모델을 적용하여 **21개 keypoint에 대한 좌표를 추정**하였다.
-
-#### 출력 정보
-
-- keypoint 좌표 (x, y)  
-- confidence score  
-
-이 결과를 기반으로 각 이미지에 대한 **keypoint GT**를 생성하였다.
+이를 통해  
+재활 도메인에서 중요한 **발 지지, 체중 이동, 균형 변화**를  
+보다 정밀하게 학습할 수 있도록 하였다.
 
 ---
 
-### 3.2 품질 관리 및 정제
+## 4. Annotation Generation
 
-pseudo label 특성상 모든 keypoint가 항상 정확하다고 가정할 수 없기 때문에 다음과 같은 기준을 적용하여 정제하였다.
+선별된 이미지에 대해  
+keypoint annotation을 생성하고,  
+YOLO pose 모델 학습에 적합한 형태로 변환하였다.
 
-- confidence score 기반 필터링  
-- 극단적인 좌표 이상치 제거  
-- 프레임 외부 keypoint 제거  
+- keypoint 좌표 및 bounding box 생성
+- 관절 누락 및 품질이 낮은 annotation 필터링
+- YOLO11 pose 학습용 annotation 포맷으로 변환
 
-이를 통해 학습에 악영향을 줄 수 있는 **노이즈 라벨을 최대한 배제**하였다.
+해당 과정은  
+학습에 바로 사용할 수 있는 **정제된 학습 데이터셋 확보**를 목적으로 수행되었다.
 
----
-
-## 4. YOLO11 Pose Annotation 변환
-
-### 4.1 YOLO Pose Annotation 포맷
-
-YOLO11 pose 모델 학습을 위해  
-keypoint GT를 **YOLO 학습용 annotation 포맷**으로 변환하였다.
-
-변환된 annotation은 다음 정보를 포함한다.
-
-- class id  
-- bounding box (cx, cy, w, h) – normalized  
-- keypoints (x, y, visibility) – normalized  
-
-각 이미지에 대해 `.txt` 파일로 저장되며,  
-YOLO 학습 시 `images` 디렉터리와 **1:1로 매칭**된다.
+(라벨링 및 변환 방식의 상세 구현은 별도 문서에서 다룬다.)
 
 ---
 
-### 4.2 Annotation 저장 방식
+## 5. Dataset Split & Usage
 
-- 이미지 파일  
-  - `.jpg` / `.png`  
-
-- annotation 파일  
-  - `.txt`  
-
-- 파일명은 이미지와 동일하게 유지  
-
-이러한 구조를 통해  
-추후 **YOLO11m-pose 및 YOLO11n-pose 학습 시**  
-별도의 추가 전처리 없이 바로 활용 가능하도록 구성하였다.
-
----
-
-## 5. Dataset 분할 및 활용
-
-- train / validation split 고정  
-- 실험 간 데이터 변동 최소화를 위해 split 기준 유지  
-- YOLO11m fine-tuning 및 증류 실험에 동일 데이터셋 사용  
+- Train / Validation split 고정
+- 모든 실험에서 동일한 데이터셋 분할 사용
 
 이를 통해  
 모델 구조 및 학습 전략에 따른 성능 차이를  
 **데이터 편차 없이 비교**할 수 있도록 하였다.
 
+본 데이터셋은 다음 단계에서 사용되었다.
+
+- YOLO11m-pose fine-tuning
+- YOLO11n / YOLO11s pose distillation experiment
+
 ---
 
-## 6. 본 단계의 한계 및 고려 사항
+## 6. Notes & Limitations
 
-- pseudo labeling 특성상 완벽한 GT는 아님  
-- 복잡한 자세나 발 가림이 심한 경우 오차 발생 가능  
+- 본 데이터셋은 pseudo labeling 기반으로 생성됨
+- 절대적인 GT가 아닌 **학습을 위한 근사 데이터셋**
+- 최종 성능 평가는 validation 결과를 기준으로 판단
 
-따라서 본 데이터셋은 절대적 정답이 아닌 **학습을 위한 합리적 근사치**로 활용하였다.
-
-이러한 한계를 인지한 상태에서 모델 성능 향상 여부는 **validation 결과를 기준으로 판단**하였다.
-
+데이터 품질 한계를 인지한 상태에서,  
+모델 구조 및 학습 전략의 효과를 검증하는 용도로 활용하였다.
