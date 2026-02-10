@@ -16,7 +16,7 @@ import java.util.*;
 @Service
 public class SequenceService {
 
-    private static final int DEFAULT_TRY_COUNT = 4;
+    private static final int DEFAULT_TRY_COUNT = 10;
 
     private final PatientRepository patientRepo;
     private final ExercisePatientMappingRepository mappingRepo;
